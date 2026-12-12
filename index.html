@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b63ce">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b63ce'/%3E%3Crect x='12' y='20' width='40' height='28' rx='6' fill='%23fff'/%3E%3Crect x='24' y='14' width='16' height='8' rx='3' fill='%23fff'/%3E%3Ccircle cx='32' cy='34' r='9' fill='%230b63ce'/%3E%3Ccircle cx='32' cy='34' r='5' fill='%23fff'/%3E%3C/svg%3E">
+<title>설비 사진 촬영 v12</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef3f8;--card:#fff;--text:#172033;--muted:#5b6b82;--line:#d9e2ec;--blue:#0b63ce;--blue2:#084d9d;--ok:#0b7a48;--okbg:#e8f7ef;--warn:#8a5300;--warnbg:#fff3d8;--err:#a1261a;--errbg:#fde8e6;--seg:#f1f5fa}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#111b2e;--text:#e7edf7;--muted:#a7b4c8;--line:#28364c;--ok:#9be6bf;--okbg:#123528;--warn:#ffd98a;--warnbg:#3a2a0c;--err:#ffb4aa;--errbg:#3d1512;--seg:#0d1626}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
+#app{max-width:760px;margin:auto;padding:8px 12px 40px}
+h1{font-size:22px;margin:10px 4px 6px}
+.sub{margin:0 4px 6px;color:var(--muted);font-size:13px;line-height:1.5}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+h2{font-size:17px;margin:0 0 12px}
+label,legend{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px}
+input[type=text]{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;background:transparent;color:inherit}
+button{font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.btn{border:0;border-radius:12px;font-weight:800;min-height:46px;padding:0 14px;width:100%;margin-top:8px}
+.primary{background:var(--blue);color:#fff;font-size:17px}
+.primary:active{background:var(--blue2)}
+.secondary{background:#e8f1ff;color:#0a4d9c}
+.danger{background:var(--err);color:#fff}
+@media(prefers-color-scheme:dark){.secondary{background:#17345d;color:#b9d7ff}.danger{color:#2a0c08}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.full{grid-column:1/-1}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+.seg{display:flex;flex-wrap:wrap;gap:4px;border:1px solid var(--line);border-radius:12px;padding:4px;background:var(--seg)}
+.seg button{flex:1 1 auto;min-width:56px;min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-weight:700;padding:0 8px;overflow-wrap:anywhere}
+.seg button.active{background:var(--blue);color:#fff}
+.seg button.none:not(.active){font-style:italic}
+.manage{display:flex;gap:6px;margin-top:6px;align-items:center}
+.manage input{flex:1;min-width:0;min-height:38px!important}
+.manage button,.tool{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;min-height:38px;padding:0 9px;font-size:12px;font-weight:700;white-space:nowrap}
+.manage .add,.tool.add{color:var(--blue)}
+.msg{font-size:12px;color:var(--muted);margin:4px 0 0;min-height:16px}
+.status{border-radius:10px;padding:10px 12px;margin-top:10px;font-size:13px;line-height:1.5;overflow-wrap:anywhere;background:var(--seg);color:var(--muted)}
+.status.success{background:var(--okbg);color:var(--ok)}
+.status.warning{background:var(--warnbg);color:var(--warn)}
+.status.error{background:var(--errbg);color:var(--err)}
+.preview{margin-top:14px;background:#0f172a;color:#fff;padding:12px;border-radius:10px;overflow-wrap:anywhere}
+.preview span{display:block;font-size:11px;color:#a7b4c8;margin-bottom:3px}
+.hint{font-size:12px;line-height:1.55;color:var(--muted);margin:8px 0 0}
+.pathbox{margin-top:12px;padding:10px 12px;border:2px solid var(--blue);border-radius:10px;font-weight:800;overflow-wrap:anywhere}
+.pathbox small{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:2px}
+.toolbar{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.toolbar .tool{flex:1 1 auto}
+.folders{display:flex;flex-direction:column;gap:4px;margin-top:8px;max-height:260px;overflow:auto}
+.folders button{text-align:left;border:1px solid var(--line);background:var(--seg);color:var(--text);border-radius:9px;min-height:42px;padding:0 12px;font-weight:700;overflow-wrap:anywhere}
+.folders button::before{content:"📁 "}
+.recent{display:flex;gap:4px;margin-top:4px}
+.recent .go{flex:1;min-width:0;text-align:left;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:9px;min-height:42px;padding:6px 12px;font-weight:700;overflow-wrap:anywhere}
+.recent.on .go{border:2px solid var(--blue);background:var(--seg)}
+.recent.on .go::after{content:" ✓";color:var(--blue)}
+.recent .x{width:42px;flex:0 0 42px;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:9px;font-size:18px}
+#thumb{display:block;width:100%;max-height:200px;object-fit:contain;margin-top:10px;border-radius:10px;background:#111}
+.item{padding:8px 10px;border:1px solid var(--line);border-radius:9px;margin-top:6px;overflow-wrap:anywhere;font-size:13px}
+.item small{display:block;color:var(--muted);font-size:11px}
+.textbtn{border:0;background:none;color:var(--muted);padding:8px 0 0;font-size:12px}
+.sr-file{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+/* 상단 고정 상태줄 */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));border-bottom:1px solid var(--line);background:var(--seg)}
+.topbar .tbtext{flex:1;min-width:0}
+.topbar small{display:block;font-size:11px;font-weight:700;opacity:.85}
+.topbar b{display:block;font-size:14px;overflow-wrap:anywhere}
+.topbar.ok{background:var(--okbg);color:var(--ok)}
+.topbar.warn{background:var(--warnbg);color:var(--warn)}
+.topbar.err{background:var(--errbg);color:var(--err)}
+.tbbtn.light{background:transparent;color:inherit;border:1px solid currentColor}
+.tbbtn{flex:0 0 auto;border:0;border-radius:10px;background:var(--blue);color:#fff;font-weight:800;min-height:42px;padding:0 14px;white-space:nowrap}
+#runInfo .btn{margin-top:8px}
+/* 중복 실행 안내 */
+.overlay{position:fixed;inset:0;z-index:100;background:rgba(5,10,20,.72);display:flex;align-items:center;justify-content:center;padding:18px}
+.ovcard{background:var(--card);color:var(--text);border-radius:16px;padding:20px;max-width:420px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.ovcard p{line-height:1.6;font-size:14px;color:var(--muted)}
+:focus-visible{outline:3px solid #79b4ff;outline-offset:2px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<div id="topbar" class="topbar" role="status" aria-live="polite">
+  <div class="tbtext"><small id="tbLabel">저장 위치</small><b id="tbPath">불러오는 중...</b></div>
+  <button id="tbBtn" type="button" class="tbbtn" hidden>권한 허용</button>
+</div>
+<div id="app">
+  <h1>설비 사진 촬영 · 파일명 자동 저장</h1>
+  <p class="sub">파일명을 고르고 촬영만 하세요. 저장 폴더·선택값·기록은 자동으로 기억됩니다. (폴더 설정은 맨 아래, 처음 한 번만)</p>
+  <div id="runWarn" class="status warning" hidden></div>
+
+  <section class="card">
+    <h2>1. 파일명 설정</h2>
+    <p class="hint" style="margin-top:0">옵션을 누르면 아래 입력칸에 그 글자가 들어갑니다. 수정한 뒤 <b>추가</b>를 누르면 새 옵션이 됩니다. 선택한 값은 자동으로 기억됩니다.</p>
+    <div class="grid" id="groups"></div>
+    <div class="preview"><span>예상 파일명 (해당없음 항목은 제외)</span><strong id="namePreview">-</strong></div>
+  </section>
+
+  <section class="card">
+    <h2>2. 사진 촬영</h2>
+    <p class="hint" style="margin-top:0">기본 카메라 앱으로 촬영 후 <b>확인(✓)</b>을 누르면 맨 위에 보이는 저장 위치에 자동 저장됩니다.</p>
+    <input id="camera" class="sr-file" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
+    <button id="shootBtn" type="button" class="btn primary">📷 카메라 열기</button>
+    <div id="result" class="status" aria-live="polite">촬영 대기 중</div>
+    <button id="retryBtn" type="button" class="btn danger" hidden>📥 보관 중인 사진 저장</button>
+    <img id="thumb" alt="마지막 사진" hidden>
+  </section>
+
+  <section class="card">
+    <h2>최근 저장 기록</h2>
+    <div id="history"><p class="hint">아직 기록이 없습니다.</p></div>
+    <button id="clearBtn" type="button" class="textbtn">기록 지우기</button>
+    <button id="resetBtn" type="button" class="textbtn" style="margin-left:14px">옵션 기본값 복원</button>
+  </section>
+
+  <section class="card" id="folderCard">
+    <h2>⚙ 저장 폴더 · 권한 (처음 한 번 설정)</h2>
+    <p class="hint" style="margin-top:0">① <b>저장할 폴더 선택</b>을 누르고 원하는 폴더(DCIM, Pictures, Documents, 직접 만든 폴더 등)로 들어가 <b>이 폴더 사용 → 허용</b>을 누르세요.<br>② 그 안의 하위 폴더는 아래 목록에서 추가 권한 없이 이동하거나 새로 만들 수 있습니다.<br>③ 다음부터는 자동으로 연결됩니다. 크롬이 권한을 다시 물으면 맨 위 <b>🔓 권한 허용</b>만 한 번 누르면 됩니다.</p>
+    <button id="pickBtn" type="button" class="btn primary">저장할 폴더 선택</button>
+    <div id="folderStatus" class="status" aria-live="polite">불러오는 중...</div>
+
+    <div id="browser" hidden>
+      <div class="pathbox"><small>현재 저장 위치 (사진이 여기에 저장됩니다)</small><span id="curPath">-</span></div>
+      <button id="grantBtn" type="button" class="btn primary" hidden>🔓 이 폴더 권한 허용 (한 번 누르기)</button>
+      <div class="toolbar">
+        <button id="upBtn" type="button" class="tool">⬆ 상위 폴더</button>
+        <button id="refreshBtn" type="button" class="tool">↻ 목록 새로고침</button>
+      </div>
+      <label style="margin-top:12px">하위 폴더 (눌러서 이동)</label>
+      <div id="folderList" class="folders"></div>
+      <div class="manage" style="margin-top:10px">
+        <input id="newFolder" type="text" maxlength="60" placeholder="새 폴더 이름" aria-label="새 폴더 이름" autocomplete="off">
+        <button id="mkdirBtn" type="button" class="add">새 폴더 만들기</button>
+      </div>
+      <p id="folderMsg" class="msg" aria-live="polite"></p>
+    </div>
+
+    <div id="recentWrap" hidden>
+      <label style="margin-top:14px">최근 저장 위치 (눌러서 바로 이동)</label>
+      <div id="recentList"></div>
+    </div>
+    <p class="hint">※ 안드로이드 11 이상은 ‘내장 저장공간’ 맨 위와 ‘Download’ 폴더 자체는 선택할 수 없습니다. 그 안의 폴더를 고르세요.<br>※ 상위 폴더(예: Pictures) 하나를 등록해 두고 하위 폴더로 이동하면 권한 요청이 가장 적습니다.</p>
+    <button id="disconnectBtn" type="button" class="textbtn" hidden>현재 폴더 연결 해제</button>
+    <div id="runInfo" class="status" hidden><span id="runText"></span><button id="installBtn" type="button" class="btn secondary" hidden>📲 홈 화면에 앱으로 설치 (회사 폰에서 막히면 생략)</button></div>
+    <div id="diag" class="status"></div>
+  </section>
+</div>
+
+<div id="dupOverlay" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="dupTitle">
+  <div class="ovcard">
+    <h2 id="dupTitle">이미 열려 있습니다</h2>
+    <p id="dupText"></p>
+    <button id="dupClose" type="button" class="btn primary">이 창 닫기</button>
+    <button id="dupTake" type="button" class="btn secondary">이 창에서 사용</button>
+    <p id="dupMsg" class="msg" aria-live="polite"></p>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var NONE='해당없음';
+var OPT_KEY='photoNamerOptionsV7';      /* 옵션 목록 (v10과 같은 키 → 기존 옵션 그대로 사용) */
+var ST_KEY='photoNamerStateV11';        /* 선택값 · 현재 위치 · 최근 위치 · 기록 */
+var OLD_PATH_KEY='photoNamerPathV8';    /* v10 하위 폴더 경로 (가져오기용) */
+var CAM_KEY='photoNamerCamPendingV11';  /* 카메라 여는 중 표시 (메모리 부족 재시작 감지) */
+var STEAL_KEY='photoNamerStealV11';
+var DB='photoNamerDB',DB_VER=2,OLD_STORE='handles',ROOTS='roots';
+var LOCK_NAME='equip-photo-namer-app';
+var MAX_RECENT=10,MAX_HISTORY=20,MAX_PENDING=10;
+var GROUPS=[
+  {key:'equipmentName',label:'설비명',def:['BFP',NONE],full:true},
+  {key:'machineType',label:'기계종류',def:['Motor','Pump',NONE]},
+  {key:'devicePos',label:'기기위치',def:['DE','NDE',NONE]},
+  {key:'sensorPos',label:'센서위치',def:['X','Y',NONE]},
+  {key:'item',label:'항목',def:['Sensor','SN','PN',NONE]}
+];
+var INIT={equipmentName:'BFP',machineType:'Motor',devicePos:'DE',sensorPos:'X',item:'Sensor'};
+var $=function(id){return document.getElementById(id)};
+var S={opts:{},sel:{},roots:{},cur:null,dirs:[],recent:[],history:[],pending:[],busy:false,storageOK:true,
+       thumbUrl:null,active:true,migrated:false,persisted:null,lockMode:'-',listSeq:0,ready:false};
+var canFolder=typeof window.showDirectoryPicker==='function';
+var cam=$('camera');
+
+function status(id,text,kind){var e=$(id);e.textContent=text;e.className='status'+(kind?' '+kind:'')}
+function errText(e){return (e&&(e.message||e.name))||String(e)}
+function cleanPart(v){return String(v==null?'':v).trim().replace(/[\\\/:*?"<>|\u0000-\u001f]/g,'-').replace(/\s+/g,'_').replace(/_+/g,'_').replace(/^[_.]+|[_.]+$/g,'').slice(0,40)}
+function cleanFolder(v){return String(v==null?'':v).trim().replace(/[\\\/:*?"<>|\u0000-\u001f]/g,'-').replace(/\s+/g,' ').replace(/^[ .]+|[ .]+$/g,'').slice(0,60)}
+function pad(n,l){return String(n).padStart(l||2,'0')}
+function stamp(d){d=d||new Date();return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())}
+function shortTime(d){return pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())}
+function baseName(){
+  var parts=[stamp()];
+  GROUPS.forEach(function(g){var v=S.sel[g.key];if(v&&v!==NONE){var c=cleanPart(v);if(c)parts.push(c)}});
+  return parts.join('_');
+}
+function updatePreview(){$('namePreview').textContent=baseName()+'.jpg'}
+
+/* ================= 설정 저장 (localStorage) ================= */
+function readJSON(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){S.storageOK=false;return null}}
+function writeJSON(k,v){try{localStorage.setItem(k,JSON.stringify(v));S.storageOK=true;return true}catch(e){S.storageOK=false;return false}}
+function saveState(){
+  if(!S.active)return;   /* 멈춘(중복) 창은 저장하지 않음 */
+  writeJSON(ST_KEY,{v:11,sel:S.sel,cur:S.cur,recent:S.recent,history:S.history,migrated:S.migrated});
+}
+function validLoc(x){return !!(x&&typeof x.rootId==='string'&&Array.isArray(x.path)&&x.path.every(function(p){return typeof p==='string'&&p}))}
+function validHist(x){return !!(x&&typeof x.n==='string'&&typeof x.m==='string'&&typeof x.t==='string')}
+
+/* ================= 옵션 ================= */
+function loadOptions(savedSel){
+  var saved=readJSON(OPT_KEY);
+  GROUPS.forEach(function(g){
+    var list=g.def.slice();
+    if(saved&&Array.isArray(saved[g.key])){
+      var c=[];saved[g.key].forEach(function(v){if(typeof v==='string'){v=(v===NONE)?NONE:cleanPart(v);if(v&&c.indexOf(v)<0)c.push(v)}});
+      if(c.length)list=c;
+    }
+    list=list.filter(function(v){return v!==NONE});list.push(NONE); /* 해당없음은 항상 마지막 */
+    S.opts[g.key]=list.slice(-31);
+    var want=(savedSel&&typeof savedSel[g.key]==='string')?savedSel[g.key]:null;
+    if(want&&S.opts[g.key].indexOf(want)>=0)S.sel[g.key]=want;   /* 지난번 선택값 복원 */
+    else S.sel[g.key]=S.opts[g.key].indexOf(INIT[g.key])>=0?INIT[g.key]:S.opts[g.key][0];
+  });
+}
+function saveOptions(){writeJSON(OPT_KEY,S.opts)}
+function renderSeg(g){
+  var seg=document.querySelector('.seg[data-key="'+g.key+'"]');seg.textContent='';
+  S.opts[g.key].forEach(function(v){
+    var b=document.createElement('button');b.type='button';b.textContent=v;b.dataset.value=v;
+    if(v===NONE)b.classList.add('none');
+    var on=S.sel[g.key]===v;if(on)b.classList.add('active');
+    b.setAttribute('aria-pressed',on?'true':'false');
+    seg.appendChild(b);
+  });
+  updatePreview();
+}
+function buildGroups(){
+  var root=$('groups');root.textContent='';
+  GROUPS.forEach(function(g){
+    var fs=document.createElement('fieldset');if(g.full)fs.className='full';
+    var lg=document.createElement('legend');lg.textContent=g.label;
+    var seg=document.createElement('div');seg.className='seg';seg.dataset.key=g.key;
+    var m=document.createElement('div');m.className='manage';
+    var inp=document.createElement('input');inp.type='text';inp.maxLength=40;inp.placeholder='옵션 선택 시 자동 입력 / 직접 입력';inp.autocomplete='off';inp.setAttribute('aria-label',g.label+' 새 옵션');inp.dataset.key=g.key;
+    var add=document.createElement('button');add.type='button';add.className='add';add.textContent='추가';
+    var del=document.createElement('button');del.type='button';del.textContent='선택 삭제';
+    var msg=document.createElement('p');msg.className='msg';msg.setAttribute('aria-live','polite');
+    m.appendChild(inp);m.appendChild(add);m.appendChild(del);
+    fs.appendChild(lg);fs.appendChild(seg);fs.appendChild(m);fs.appendChild(msg);root.appendChild(fs);
+
+    function fillInput(){var v=S.sel[g.key];inp.value=(v===NONE)?'':v}
+    seg.addEventListener('click',function(e){
+      var b=e.target.closest('button');if(!b||!seg.contains(b))return;
+      S.sel[g.key]=b.dataset.value;saveState();renderSeg(g);fillInput();
+      msg.textContent=b.dataset.value===NONE?'':'입력칸의 글자를 수정한 뒤 ‘추가’를 누르면 새 옵션으로 추가됩니다.';
+    });
+    function doAdd(){
+      var raw=inp.value.trim(),v=cleanPart(raw);
+      if(!v){msg.textContent='옵션명을 입력하세요.';inp.focus();return}
+      if(v===NONE){msg.textContent='‘해당없음’은 추가할 수 없습니다.';return}
+      if(S.opts[g.key].indexOf(v)>=0){S.sel[g.key]=v;saveState();renderSeg(g);fillInput();msg.textContent='이미 있는 옵션입니다. 글자를 수정한 뒤 추가하세요. (기존 옵션 선택됨)';return}
+      if(S.opts[g.key].length>=31){msg.textContent='최대 30개까지 추가할 수 있습니다. 사용하지 않는 옵션을 삭제하세요.';return}
+      var i=S.opts[g.key].indexOf(NONE);S.opts[g.key].splice(i,0,v);
+      S.sel[g.key]=v;saveOptions();saveState();renderSeg(g);fillInput();
+      msg.textContent=v+' 추가 및 선택 완료'+(v!==raw?' (파일명에 쓸 수 없는 문자/공백 정리됨)':'')+(S.storageOK?'':' · 설정 저장 불가(이번 실행에만 유지)');
+    }
+    add.addEventListener('click',doAdd);
+    inp.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();doAdd()}});
+    del.addEventListener('click',function(){
+      var cur=S.sel[g.key];
+      if(cur===NONE){msg.textContent='해당없음은 삭제할 수 없습니다.';return}
+      if(S.opts[g.key].length<=2){msg.textContent='해당없음 외에 최소 1개 옵션은 남겨야 합니다.';return}
+      S.opts[g.key]=S.opts[g.key].filter(function(v){return v!==cur});
+      S.sel[g.key]=S.opts[g.key][0];saveOptions();saveState();renderSeg(g);fillInput();msg.textContent=cur+' 삭제 완료';
+    });
+    renderSeg(g);fillInput();
+  });
+}
+
+/* ================= 폴더 핸들 보관 (IndexedDB) ================= */
+function openDB(){
+  return new Promise(function(res,rej){
+    if(!window.indexedDB){rej(new Error('IndexedDB 미지원'));return}
+    var r;try{r=indexedDB.open(DB,DB_VER)}catch(e){rej(e);return}
+    r.onupgradeneeded=function(){var db=r.result;
+      if(!db.objectStoreNames.contains(OLD_STORE))db.createObjectStore(OLD_STORE);
+      if(!db.objectStoreNames.contains(ROOTS))db.createObjectStore(ROOTS)};
+    r.onsuccess=function(){var db=r.result;db.onversionchange=function(){db.close()};res(db)};
+    r.onerror=function(){rej(r.error)};
+  });
+}
+function idb(store,mode,fn){
+  return openDB().then(function(db){return new Promise(function(res,rej){
+    var tx;try{tx=db.transaction(store,mode)}catch(e){db.close();rej(e);return}
+    var q=fn(tx.objectStore(store));
+    tx.oncomplete=function(){db.close();res(q?q.result:undefined)};
+    tx.onerror=function(){db.close();rej(tx.error)};
+    tx.onabort=function(){db.close();rej(tx.error||new Error('저장 취소됨'))};
+  })});
+}
+function dbAllRoots(){return idb(ROOTS,'readonly',function(s){return s.getAll()}).catch(function(){return []})}
+function dbPutRoot(R){return idb(ROOTS,'readwrite',function(s){return s.put({id:R.id,handle:R.handle,name:R.name,added:R.added},R.id)})}
+function dbDelRoot(id){return idb(ROOTS,'readwrite',function(s){return s.delete(id)}).catch(function(){})}
+function dbOldRoot(){return idb(OLD_STORE,'readonly',function(s){return s.get('dir')}).catch(function(){return null})}
+
+/* ================= 권한 ================= */
+async function queryPerm(h){
+  if(!h)return 'none';
+  if(!h.queryPermission)return 'granted';
+  try{return await h.queryPermission({mode:'readwrite'})}catch(e){return 'prompt'}
+}
+async function requestPerm(h){ /* 반드시 버튼 클릭 등 사용자 동작 안에서 호출 */
+  var p=await queryPerm(h);
+  if(p!=='granted'&&h.requestPermission){try{p=await h.requestPermission({mode:'readwrite'})}catch(e){p='denied'}}
+  return p;
+}
+
+/* ================= 저장 위치 ================= */
+function curRoot(){return (S.cur&&S.roots[S.cur.rootId])||null}
+function current(){return S.dirs.length?S.dirs[S.dirs.length-1]:null}
+function locText(loc){var R=loc&&S.roots[loc.rootId];if(!R)return '-';return [R.name].concat(loc.path).join(' / ')}
+function pathText(){return S.cur?locText(S.cur):'-'}
+function resolved(){return !!(S.cur&&S.dirs.length===S.cur.path.length+1)}
+function sameLoc(a,b){return !!(a&&b&&a.rootId===b.rootId&&a.path.join('\u0001')===b.path.join('\u0001'))}
+function pushRecent(loc){
+  if(!loc)return;
+  S.recent=S.recent.filter(function(x){return !sameLoc(x,loc)});
+  S.recent.unshift({rootId:loc.rootId,path:loc.path.slice()});
+  S.recent=S.recent.slice(0,MAX_RECENT);saveState();
+}
+async function gcRoots(){
+  if(!S.storageOK)return; /* 설정을 못 읽는 환경에서는 지우지 않음 */
+  var used={};if(S.cur)used[S.cur.rootId]=1;S.recent.forEach(function(x){used[x.rootId]=1});
+  for(var id in S.roots){if(!used[id]){delete S.roots[id];await dbDelRoot(id)}}
+}
+/* 루트 폴더에서 저장된 하위 경로를 따라 들어가 핸들을 준비 */
+async function resolvePath(){
+  var R=curRoot();S.dirs=[];
+  if(!R||R.perm!=='granted')return false;
+  var d=R.handle,dirs=[d],ok=[],lost=null;
+  for(var i=0;i<S.cur.path.length;i++){
+    try{d=await d.getDirectoryHandle(S.cur.path[i]);dirs.push(d);ok.push(S.cur.path[i])}
+    catch(e){
+      if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError')){R.perm='prompt';return false}
+      lost=S.cur.path[i];break;
+    }
+  }
+  S.dirs=dirs;
+  if(lost!==null){S.cur.path=ok;saveState();$('folderMsg').textContent='‘'+lost+'’ 폴더를 찾지 못해 '+(ok.length?'그 위 폴더':'처음 폴더')+'로 이동했습니다.'}
+  return true;
+}
+/* 저장 위치 이동 (interactive=true 이면 권한 요청까지) */
+async function goTo(loc,interactive){
+  var R=S.roots[loc.rootId];if(!R)return false;
+  S.cur={rootId:loc.rootId,path:loc.path.slice()};S.dirs=[];saveState();
+  var p=await queryPerm(R.handle);
+  if(p!=='granted'&&interactive)p=await requestPerm(R.handle);
+  R.perm=p;
+  if(p==='granted')await resolvePath();
+  renderAll();
+  return R.perm==='granted';
+}
+
+/* ================= 화면 갱신 ================= */
+function runMode(){
+  var pr=location.protocol;
+  if(pr==='file:'||pr==='content:')return 'local';
+  var mm=window.matchMedia&&['standalone','fullscreen','minimal-ui'].some(function(m){return matchMedia('(display-mode: '+m+')').matches});
+  if(mm||navigator.standalone)return 'app';
+  return 'tab';
+}
+function showDiag(){
+  var R=curRoot(),m=runMode();
+  $('diag').textContent='실행 점검 · 실행 방식: '+({local:'로컬 파일',app:'설치된 앱',tab:'브라우저 탭'})[m]+
+    ' · 폴더 기능: '+(canFolder?'지원':'미지원')+
+    ' · 쓰기 권한: '+(R?(R.perm==='granted'?'허용됨':'필요'):'-')+
+    ' · 설정 저장: '+(S.storageOK?'가능':'불가')+
+    ' · 저장공간 보존: '+(S.persisted==null?'-':(S.persisted?'예':'아니오'))+
+    ' · 중복 실행 방지: '+S.lockMode;
+}
+var deferredPrompt=null;
+function renderRunInfo(){
+  var m=runMode(),warn=$('runWarn'),box=$('runInfo'),txt=$('runText');
+  /* 맨 위: 설정이 유지되지 않는 실행 방식일 때만 경고 */
+  if(!S.storageOK){warn.hidden=false;warn.className='status error';warn.textContent='⚠ 지금 실행 방식에서는 설정을 저장할 수 없습니다(다시 열면 초기화). 인터넷 주소(https://…)로 열어서 사용하세요.'}
+  else if(m==='local'){warn.hidden=false;warn.className='status warning';warn.textContent='⚠ 로컬 파일로 실행 중입니다. 이 방식은 열 때마다 새 창이 열리고, 폰에 따라 폴더 권한·설정이 유지되지 않을 수 있습니다. 인터넷 주소(https://…)에 올려서 크롬으로 열면 해결됩니다.'}
+  else warn.hidden=true;
+  /* 맨 아래: 바로가기 안내 */
+  $('installBtn').hidden=!deferredPrompt;
+  if(m!=='tab'){box.hidden=true;return}
+  box.hidden=false;box.className='status';
+  txt.textContent='💡 홈 화면에 바로가기를 만들어 두면 다음부터 아이콘으로 바로 열립니다: 크롬 메뉴(⋮) → ‘홈 화면에 추가’ (‘설치’가 막혀 있으면 ‘바로가기 만들기’). 같은 화면이 두 번 열려도 마지막에 연 화면 하나만 작동하고, 설정은 그대로 이어집니다.';
+}
+function renderTop(){
+  var tb=$('topbar'),R=curRoot(),btn=$('tbBtn');
+  if(!canFolder){tb.className='topbar err';$('tbLabel').textContent='사용 불가';$('tbPath').textContent='이 브라우저는 폴더 저장을 지원하지 않습니다';btn.hidden=true;return}
+  if(!S.ready){tb.className='topbar';$('tbLabel').textContent='저장 위치';$('tbPath').textContent='불러오는 중...';btn.hidden=true;return}
+  if(!R){tb.className='topbar warn';$('tbLabel').textContent='저장 폴더 없음';$('tbPath').textContent='저장할 폴더를 선택하세요';btn.hidden=false;btn.textContent='폴더 선택';btn.dataset.act='pick';btn.classList.remove('light');return}
+  $('tbPath').textContent=pathText();
+  if(R.perm==='granted'){tb.className='topbar ok';$('tbLabel').textContent='저장 위치 · 촬영 준비됨';btn.hidden=false;btn.textContent='변경';btn.dataset.act='goto';btn.classList.add('light')}
+  else{tb.className='topbar warn';$('tbLabel').textContent='저장 위치 · 권한 필요 (버튼 한 번)';btn.hidden=false;btn.textContent='🔓 권한 허용';btn.dataset.act='grant';btn.classList.remove('light')}
+}
+function renderRecent(){
+  var box=$('recentList');box.textContent='';
+  var n=0;
+  S.recent.forEach(function(x,i){
+    if(!S.roots[x.rootId])return;n++;
+    var row=document.createElement('div');row.className='recent'+(sameLoc(x,S.cur)?' on':'');
+    var b=document.createElement('button');b.type='button';b.className='go';b.textContent=locText(x);b.dataset.i=i;
+    var d=document.createElement('button');d.type='button';d.className='x';d.textContent='×';d.dataset.del=i;d.setAttribute('aria-label',locText(x)+' 목록에서 삭제');
+    row.appendChild(b);row.appendChild(d);box.appendChild(row);
+  });
+  $('recentWrap').hidden=!n;
+}
+async function listSubdirs(dir){
+  var out=[];
+  if(!dir||typeof dir.values!=='function')throw new Error('이 브라우저는 폴더 목록 읽기를 지원하지 않습니다.');
+  for await (var h of dir.values()){if(h.kind==='directory'&&h.name.charAt(0)!=='.')out.push(h.name)}
+  out.sort(function(a,b){return a.localeCompare(b,'ko',{numeric:true})});
+  return out;
+}
+function hintP(text){var p=document.createElement('p');p.className='hint';p.textContent=text;return p}
+async function renderBrowser(){
+  var R=curRoot(),on=!!R;
+  $('browser').hidden=!on;$('disconnectBtn').hidden=!on;
+  $('pickBtn').textContent=on?'＋ 다른 폴더 선택':'저장할 폴더 선택';
+  $('pickBtn').className='btn '+(on?'secondary':'primary');
+  $('pickBtn').disabled=!canFolder;
+  renderTop();renderRecent();showDiag();
+  if(!on)return;
+  $('curPath').textContent=pathText();
+  $('upBtn').disabled=!S.cur.path.length;
+  $('grantBtn').hidden=R.perm==='granted';
+  var list=$('folderList'),seq=++S.listSeq;list.textContent='';
+  if(R.perm!=='granted'){list.appendChild(hintP('권한을 허용하면 하위 폴더 목록이 표시됩니다.'));return}
+  var dir=current();
+  if(!dir){list.appendChild(hintP('폴더를 여는 중...'));return}
+  list.appendChild(hintP('목록 읽는 중...'));
+  var names;
+  try{names=await listSubdirs(dir)}catch(e){
+    if(seq!==S.listSeq)return;
+    list.textContent='';list.appendChild(hintP('폴더 목록을 읽지 못했습니다: '+errText(e)+' — 아래에 폴더 이름을 입력하면 기존 폴더는 열리고, 없으면 새로 만들어집니다.'));return;
+  }
+  if(seq!==S.listSeq)return; /* 그 사이 다른 폴더로 이동한 경우 */
+  list.textContent='';
+  if(!names.length){list.appendChild(hintP('하위 폴더가 없습니다. 아래에서 새 폴더를 만들 수 있습니다.'));return}
+  names.forEach(function(n){var b=document.createElement('button');b.type='button';b.textContent=n;b.dataset.name=n;list.appendChild(b)});
+}
+function renderAll(){renderRunInfo();return renderBrowser()}
+
+/* ================= 폴더 선택 / 권한 / 이동 ================= */
+async function addFolder(){
+  if(!canFolder||S.busy||!S.active)return;
+  var h;
+  try{
+    try{h=await window.showDirectoryPicker({id:'equip-photo',mode:'readwrite',startIn:'pictures'})}
+    catch(e){if(e&&e.name==='TypeError')h=await window.showDirectoryPicker({mode:'readwrite'});else throw e}
+  }catch(e){
+    status('folderStatus',(e&&e.name==='AbortError')?'폴더 선택을 취소했습니다.'+(S.cur?' (기존 위치 유지: '+pathText()+')':''):'폴더 선택 실패: '+errText(e),'warning');return;
+  }
+  var p=await requestPerm(h);
+  if(p!=='granted'){status('folderStatus','쓰기 권한이 허용되지 않았습니다. 다시 선택하고 ‘허용’을 누르세요.','warning');return}
+  var id=null;
+  for(var k in S.roots){try{if(S.roots[k].handle.isSameEntry&&await S.roots[k].handle.isSameEntry(h)){id=k;break}}catch(e){}}
+  if(id){S.roots[id].handle=h;S.roots[id].name=h.name}
+  else{id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);S.roots[id]={id:id,handle:h,name:h.name,added:Date.now()}}
+  S.roots[id].perm='granted';
+  var remembered=true;
+  try{await dbPutRoot(S.roots[id])}catch(e){remembered=false}
+  S.cur={rootId:id,path:[]};pushRecent(S.cur);
+  await resolvePath();await gcRoots();renderAll();
+  if(remembered)status('folderStatus','연결 완료: '+h.name+' — 다음에 열어도 이 폴더를 기억합니다. 아래에서 하위 폴더로 이동하거나 새로 만들 수 있습니다.','success');
+  else status('folderStatus','연결 완료: '+h.name+' — 단, 이 실행 방식에서는 폴더를 기억하지 못해 다음에 다시 선택해야 합니다.','warning');
+}
+async function grantCurrent(){
+  var R=curRoot();if(!R||!S.active)return;
+  var p=await requestPerm(R.handle);R.perm=p;
+  if(p==='granted'){await resolvePath();renderAll();status('folderStatus','권한 허용됨 — 저장 위치: '+pathText(),'success');if(!S.pending.length)status('result','촬영 준비 완료','success');return true}
+  S.dirs=[];renderAll();
+  status('folderStatus',p==='denied'?'권한이 거부되었습니다. ‘다른 폴더 선택’으로 같은 폴더를 다시 골라 주세요.':'권한이 허용되지 않았습니다. 다시 눌러 ‘허용’을 선택하세요.','warning');
+  return false;
+}
+async function enterFolder(name,create){
+  var dir=current();if(!dir)throw new Error('먼저 폴더 권한을 허용하세요.');
+  var h=await dir.getDirectoryHandle(name,{create:!!create});
+  S.dirs.push(h);S.cur.path.push(h.name||name);saveState();
+  $('folderMsg').textContent='';
+  renderBrowser();
+  status('folderStatus','저장 위치: '+pathText(),'success');
+}
+$('pickBtn').addEventListener('click',addFolder);
+$('grantBtn').addEventListener('click',grantCurrent);
+$('tbBtn').addEventListener('click',function(){
+  var a=this.dataset.act;
+  if(a==='pick')addFolder();
+  else if(a==='goto')$('folderCard').scrollIntoView({behavior:'smooth',block:'start'});
+  else grantCurrent();
+});
+$('folderList').addEventListener('click',async function(e){
+  var b=e.target.closest('button');if(!b||!b.dataset.name||S.busy)return;
+  try{await enterFolder(b.dataset.name,false)}catch(err){$('folderMsg').textContent='폴더 열기 실패: '+errText(err);renderBrowser()}
+});
+$('upBtn').addEventListener('click',function(){
+  if(!S.cur||!S.cur.path.length||S.busy)return;
+  if(resolved())S.dirs.pop();
+  S.cur.path.pop();saveState();$('folderMsg').textContent='';
+  renderBrowser();status('folderStatus','저장 위치: '+pathText(),'success');
+});
+$('refreshBtn').addEventListener('click',function(){renderBrowser()});
+async function makeFolder(){
+  if(!S.cur||S.busy)return;
+  var raw=$('newFolder').value,n=cleanFolder(raw);
+  if(!n){$('folderMsg').textContent='폴더 이름을 입력하세요.';return}
+  if(!current()){$('folderMsg').textContent='먼저 폴더 권한을 허용하세요.';return}
+  try{
+    await enterFolder(n,true);
+    $('newFolder').value='';
+    $('folderMsg').textContent='‘'+n+'’ 폴더로 이동했습니다'+(n!==raw.trim()?' (사용할 수 없는 문자 정리됨)':'')+'. 이제 사진이 이 폴더에 저장됩니다.';
+  }catch(err){$('folderMsg').textContent='폴더 만들기 실패: '+errText(err)}
+}
+$('mkdirBtn').addEventListener('click',makeFolder);
+$('newFolder').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();makeFolder()}});
+$('recentList').addEventListener('click',async function(e){
+  var b=e.target.closest('button');if(!b||S.busy)return;
+  if(b.dataset.del!=null){
+    S.recent.splice(+b.dataset.del,1);saveState();await gcRoots();renderAll();return;
+  }
+  var loc=S.recent[+b.dataset.i];if(!loc)return;
+  var ok=await goTo(loc,true);
+  status('folderStatus',ok?'저장 위치: '+pathText():'이동했지만 권한이 필요합니다 — 맨 위 ‘권한 허용’을 누르세요. ('+pathText()+')',ok?'success':'warning');
+});
+$('disconnectBtn').addEventListener('click',async function(){
+  S.cur=null;S.dirs=[];saveState();await gcRoots();renderAll();
+  status('folderStatus','현재 폴더 연결을 해제했습니다. (최근 저장 위치 목록에서 다시 고를 수 있습니다)','');
+});
+/* 다른 앱(카메라 등)에서 돌아왔을 때 권한 상태 갱신 */
+async function recheck(){
+  var R=curRoot();if(!R||!S.ready)return;
+  var p=await queryPerm(R.handle);
+  if(p===R.perm&&(p!=='granted'||resolved()))return;
+  R.perm=p;
+  if(p==='granted')await resolvePath();else S.dirs=[];
+  renderAll();
+  if(p!=='granted')status('folderStatus','폴더 쓰기 권한이 해제되었습니다. 맨 위 ‘권한 허용’ 또는 ‘카메라 열기’를 누르면 다시 요청합니다.','warning');
+}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')recheck()});
+if('launchQueue' in window&&window.launchQueue&&typeof window.launchQueue.setConsumer==='function'){
+  window.launchQueue.setConsumer(function(){recheck()}); /* 아이콘을 다시 눌러 기존 창으로 돌아온 경우 */
+}
+
+/* ================= 촬영 및 자동 저장 ================= */
+var EXT={'image/jpeg':'jpg','image/jpg':'jpg','image/png':'png','image/webp':'webp','image/heic':'heic','image/heif':'heif','image/avif':'avif','image/gif':'gif'};
+function extOf(f){
+  if(EXT[f.type])return EXT[f.type];
+  var m=(f.name||'').match(/\.(jpe?g|png|webp|heic|heif|avif|gif)$/i);
+  if(m)return m[1].toLowerCase()==='jpeg'?'jpg':m[1].toLowerCase();
+  return (f.type&&f.type.indexOf('image/')!==0)?null:'jpg';
+}
+async function existingNames(dir){
+  try{var set=new Set();for await (var k of dir.keys())set.add(k.toLowerCase());return set}catch(e){return null}
+}
+/* 같은 이름이 없으면 그 이름, 있으면 _1, _2 ... */
+async function freeName(dir,stem,ext,start){
+  var names=null;
+  for(var i=start||0;i<1000;i++){
+    var cand=i?stem+'_'+i+'.'+ext:stem+'.'+ext;
+    if(names){if(!names.has(cand.toLowerCase()))return {name:cand,i:i};continue}
+    try{await dir.getFileHandle(cand);continue}            /* 이미 있음 */
+    catch(err){
+      var n=err&&err.name;
+      if(n==='TypeMismatchError')continue;                  /* 같은 이름의 폴더 */
+      if(n==='NotFoundError')return {name:cand,i:i};       /* 비어 있는 이름 */
+      if(n==='NotAllowedError'||n==='SecurityError')throw err;
+      names=await existingNames(dir);                       /* 판단이 안 되면 목록으로 확인 */
+      if(!names)return {name:cand,i:i};
+      i--;
+    }
+  }
+  throw new Error('같은 이름의 파일이 너무 많습니다.');
+}
+function markCam(on){try{if(on)localStorage.setItem(CAM_KEY,String(Date.now()));else localStorage.removeItem(CAM_KEY)}catch(e){}}
+function openCamera(){
+  cam.value='';
+  if(typeof cam.showPicker==='function'){
+    try{cam.showPicker();markCam(true);return 'ok'}
+    catch(e){if(e&&e.name==='NotAllowedError')return 'tap'}
+  }
+  try{cam.click();markCam(true);return 'ok'}catch(e){return 'tap'}
+}
+$('shootBtn').addEventListener('click',async function(){
+  if(S.busy||!S.active)return;
+  if(!canFolder){status('result','이 브라우저는 폴더 저장을 지원하지 않습니다. 안드로이드 크롬(최신 버전)에서 실행하세요.','error');return}
+  if(!S.ready){status('result','불러오는 중입니다. 잠시 후 다시 누르세요.','warning');return}
+  var R=curRoot();
+  if(!R){status('result','먼저 저장할 폴더를 선택하세요. (폴더 선택 창을 엽니다)','warning');addFolder();return}
+  var p=await queryPerm(R.handle),asked=false;
+  if(p!=='granted'){asked=true;p=await requestPerm(R.handle)}
+  R.perm=p;
+  if(p!=='granted'){
+    S.dirs=[];renderAll();
+    status('result',p==='denied'?'권한이 거부되었습니다. 맨 아래 ‘저장 폴더’에서 같은 폴더를 다시 선택해 주세요.':'폴더 쓰기 권한이 필요합니다. 다시 눌러 ‘허용’을 선택하세요.','warning');return;
+  }
+  if(!resolved())await resolvePath();
+  var r=openCamera();
+  if(asked){renderAll();status('folderStatus','권한 허용됨 — 저장 위치: '+pathText(),'success')}
+  if(r!=='ok')status('result','폴더 권한이 허용되었습니다. ‘카메라 열기’를 한 번 더 누르세요.','success');
+});
+cam.addEventListener('cancel',function(){markCam(false)});
+cam.addEventListener('change',async function(){
+  markCam(false);
+  var f=cam.files&&cam.files[0];
+  if(!f){cam.value='';return}
+  var ext=extOf(f);
+  if(!ext){status('result','사진 파일이 아닙니다.','error');cam.value='';return}
+  var item={f:f,stem:baseName(),ext:ext};  /* 파일명 시간 = 확인 누른 시각 */
+  cam.value='';
+  if(S.busy){keepPending(item,'이전 사진을 저장하는 중이었습니다.');return}
+  $('shootBtn').disabled=true;
+  try{await saveItem(item)}finally{$('shootBtn').disabled=false}
+});
+function showThumb(f){
+  if(S.thumbUrl)URL.revokeObjectURL(S.thumbUrl);
+  S.thumbUrl=URL.createObjectURL(f);$('thumb').src=S.thumbUrl;$('thumb').hidden=false;
+}
+function renderPending(){
+  var n=S.pending.length;$('retryBtn').hidden=!n;
+  $('retryBtn').textContent='📥 보관 중인 사진 '+n+'장 저장 (권한 허용 후 저장)';
+}
+function keepPending(item,why){
+  if(S.pending.indexOf(item)<0){S.pending.push(item);if(S.pending.length>MAX_PENDING)S.pending.shift()}
+  renderPending();showThumb(item.f);
+  status('result','⚠ '+why+' 사진은 지워지지 않고 보관 중입니다 → 아래 빨간 버튼을 누르세요. (프로그램을 완전히 닫으면 사라집니다)','error');
+}
+async function saveItem(item){
+  var f=item.f;
+  if(!f||!f.size){status('result','빈 사진입니다. 다시 촬영하세요.','error');return false}
+  var R=curRoot();
+  if(!R){keepPending(item,'저장 폴더가 선택되지 않았습니다.');return false}
+  if(R.perm!=='granted'||!resolved()){
+    var p=await queryPerm(R.handle);R.perm=p;
+    if(p==='granted')await resolvePath();
+    if(R.perm!=='granted'||!resolved()){S.dirs=[];renderAll();keepPending(item,'폴더 쓰기 권한이 해제되어 아직 저장하지 못했습니다.');return false}
+  }
+  var dir=current(),where=pathText(),ok=false,name=null,h=null,created=false;
+  S.busy=true;status('result','저장 중... ('+where+')');
+  try{
+    var start=0;
+    for(var t=0;t<5;t++){
+      var fr=await freeName(dir,item.stem,item.ext,start);name=fr.name;
+      h=await dir.getFileHandle(name,{create:true});created=true;
+      var pre=0;try{pre=(await h.getFile()).size}catch(x){}
+      if(!pre)break;                       /* 기존 파일 덮어쓰기 방지 */
+      start=fr.i+1;h=null;created=false;
+    }
+    if(!h)throw new Error('저장할 파일 이름을 정하지 못했습니다.');
+    var w=await h.createWritable();
+    try{await w.write(f);await w.close()}catch(err){try{await w.abort()}catch(x){}throw err}
+    var verified=true;
+    try{var chk=await h.getFile();verified=chk.size===f.size}catch(x){}
+    if(!verified)throw new Error('저장된 파일 크기가 원본과 다릅니다.');
+    var i=S.pending.indexOf(item);if(i>=0)S.pending.splice(i,1);
+    renderPending();
+    status('result','저장됨: '+where+' / '+name+(S.pending.length?' · 보관 중인 사진 '+S.pending.length+'장 남음':''),'success');
+    pushRecent(S.cur);addHistory(name,where);showThumb(f);renderRecent();ok=true;
+  }catch(err){
+    if(created&&name){try{var c=await h.getFile();if(!c.size)await dir.removeEntry(name)}catch(x){}}
+    if(err&&(err.name==='NotAllowedError'||err.name==='SecurityError')){R.perm='prompt';S.dirs=[];renderAll();keepPending(item,'폴더 쓰기 권한이 해제되어 아직 저장하지 못했습니다.')}
+    else if(err&&err.name==='NotFoundError'){S.dirs=[];keepPending(item,'저장 폴더를 찾을 수 없습니다(삭제·이동되었을 수 있음). 맨 아래 ‘저장 폴더’에서 폴더를 다시 선택하세요.');}
+    else keepPending(item,'저장 실패('+errText(err)+').');
+  }finally{S.busy=false;updatePreview()}
+  return ok;
+}
+$('retryBtn').addEventListener('click',async function(){
+  if(!S.pending.length||S.busy||!S.active)return;
+  var R=curRoot();
+  if(!R){status('result','먼저 맨 아래 ‘저장 폴더’에서 폴더를 선택하세요. (사진은 보관 중)','warning');return}
+  var p=await requestPerm(R.handle);R.perm=p;
+  if(p!=='granted'){renderAll();status('result','권한이 허용되지 않았습니다. 다시 눌러 ‘허용’을 선택하세요. (사진은 보관 중)','warning');return}
+  await resolvePath();renderAll();
+  if(!resolved()){status('result','저장 폴더를 열 수 없습니다. 맨 아래 ‘저장 폴더’에서 폴더를 다시 선택하세요. (사진은 보관 중)','warning');return}
+  var list=S.pending.slice();
+  for(var i=0;i<list.length;i++){if(!(await saveItem(list[i])))break}
+});
+/* 카메라를 쓰는 동안 폰이 프로그램을 종료했다가 다시 연 경우 알려 줌 */
+function checkCamPending(){
+  var t=0;try{t=+localStorage.getItem(CAM_KEY)||0}catch(e){}
+  markCam(false);
+  if(t&&Date.now()-t<15*60*1000)status('result','⚠ 카메라를 쓰는 동안 폰 메모리 부족으로 프로그램이 다시 시작된 것 같습니다. 마지막 사진이 저장되지 않았을 수 있으니 확인 후 다시 촬영해 주세요. (설정은 그대로 유지됨)','warning');
+}
+
+/* ================= 기록 ================= */
+function addHistory(n,m){S.history.unshift({n:n,m:m,t:shortTime(new Date())});S.history=S.history.slice(0,MAX_HISTORY);saveState();renderHistory()}
+function renderHistory(){
+  var h=$('history');h.textContent='';
+  if(!S.history.length){h.appendChild(hintP('아직 기록이 없습니다.'));return}
+  S.history.forEach(function(x){var d=document.createElement('div');d.className='item';d.textContent=x.n;var s=document.createElement('small');s.textContent=x.t+' · '+x.m;d.appendChild(s);h.appendChild(d)});
+}
+$('clearBtn').addEventListener('click',function(){S.history=[];saveState();renderHistory()});
+$('resetBtn').addEventListener('click',function(){try{localStorage.removeItem(OPT_KEY)}catch(e){}loadOptions(null);buildGroups();saveState()});
+
+/* ================= 중복 실행 방지 ================= */
+/* 한 번에 한 창만 사진을 저장하도록 잠금. 두 번째 창이 열리면 안내 화면을 띄움 */
+function setActive(on,why){
+  S.active=on;$('dupOverlay').hidden=on;
+  if(on)return;
+  if(why==='other'){
+    $('dupTitle').textContent='이미 열려 있습니다';
+    $('dupText').textContent='이 프로그램이 다른 창(탭)에서 이미 실행 중입니다. 같은 설정이 두 곳에서 엇갈리지 않도록 이 창은 멈췄습니다. 이 창을 닫고, 최근 앱/탭 목록에서 기존 창으로 전환해 사용하세요.';
+    $('dupTake').textContent='이 창에서 사용 (기존 창은 멈춤)';
+  }else{
+    $('dupTitle').textContent='다른 창에서 사용 중';
+    $('dupText').textContent='같은 프로그램이 다른 창(탭)에서 새로 열려 그쪽으로 넘어갔습니다. 이 창은 중복 저장을 막기 위해 멈췄습니다. 이 창은 닫아도 됩니다.'+(S.pending.length?' ※ 이 창에 저장 못 한 사진 '+S.pending.length+'장이 보관 중입니다. ‘이 창에서 다시 사용’을 눌러 저장하세요.':'');
+    $('dupTake').textContent='이 창에서 다시 사용';
+  }
+  $('dupMsg').textContent='';
+}
+function acquire(steal,attempt){
+  navigator.locks.request(LOCK_NAME,steal?{steal:true}:{ifAvailable:true},function(lock){
+    if(!lock){
+      if(attempt<3){setTimeout(function(){acquire(false,attempt+1)},350);return} /* 새로고침 직후 잠금 해제 대기 */
+      S.lockMode='다른 창 실행 중';setActive(false,'other');showDiag();return;
+    }
+    S.lockMode='작동 중';setActive(true);showDiag();
+    return new Promise(function(){}); /* 창이 닫힐 때까지 보유 */
+  }).catch(function(e){
+    if(e&&e.name==='AbortError'){S.lockMode='다른 창으로 넘어감';setActive(false,'stolen');showDiag()}
+  });
+}
+function startLock(){
+  if(!(navigator.locks&&typeof navigator.locks.request==='function')){S.lockMode='미지원';return}
+  /* 바로가기를 다시 눌러 새 창이 열리면 새 창이 이어받고, 이전 창은 멈춤 (설정은 저장돼 있어 그대로 이어짐) */
+  try{sessionStorage.removeItem(STEAL_KEY)}catch(e){}
+  acquire(true,0);
+}
+$('dupTake').addEventListener('click',function(){
+  var ok=false;try{sessionStorage.setItem(STEAL_KEY,'1');ok=true}catch(e){}
+  if(ok)location.reload();   /* 최신 설정으로 다시 불러오며 잠금을 가져옴 */
+  else acquire(true,0);
+});
+$('dupClose').addEventListener('click',function(){
+  try{window.close()}catch(e){}
+  setTimeout(function(){$('dupMsg').textContent='이 창은 자동으로 닫을 수 없습니다. 최근 앱/탭 목록에서 직접 닫아 주세요.'},400);
+});
+
+/* ================= 앱 설치 · 저장공간 보존 ================= */
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;renderRunInfo()});
+window.addEventListener('appinstalled',function(){deferredPrompt=null;renderRunInfo();showDiag()});
+$('installBtn').addEventListener('click',async function(){
+  if(!deferredPrompt)return;
+  var dp=deferredPrompt;deferredPrompt=null;
+  try{dp.prompt();await dp.userChoice}catch(e){}
+  renderRunInfo();
+});
+if(window.matchMedia){try{matchMedia('(display-mode: standalone)').addEventListener('change',function(){renderRunInfo();showDiag()})}catch(e){}}
+function requestPersist(){
+  if(!(navigator.storage&&navigator.storage.persisted))return;
+  navigator.storage.persisted().then(function(p){
+    if(p||!navigator.storage.persist)return p;return navigator.storage.persist();
+  }).then(function(p){S.persisted=!!p;showDiag()}).catch(function(){});
+}
+function registerSW(){
+  if(!('serviceWorker' in navigator))return;
+  var h=location.hostname;
+  if(location.protocol!=='https:'&&h!=='localhost'&&h!=='127.0.0.1')return;
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+}
+
+/* ================= 시작 ================= */
+async function init(){
+  var st=readJSON(ST_KEY)||{};
+  S.migrated=!!st.migrated;
+  loadOptions(st.sel);buildGroups();
+  S.history=Array.isArray(st.history)?st.history.filter(validHist).slice(0,MAX_HISTORY):[];renderHistory();
+  S.recent=Array.isArray(st.recent)?st.recent.filter(validLoc).slice(0,MAX_RECENT):[];
+  S.cur=validLoc(st.cur)?{rootId:st.cur.rootId,path:st.cur.path.slice()}:null;
+  checkCamPending();
+  startLock();
+  renderRunInfo();renderTop();showDiag();
+  setInterval(updatePreview,1000);
+  if(!canFolder){
+    S.ready=true;$('pickBtn').disabled=true;renderAll();
+    status('folderStatus','이 브라우저는 폴더 저장을 지원하지 않습니다. 안드로이드 크롬(최신 버전)에서 실행하세요.','error');return;
+  }
+  var recs=await dbAllRoots();
+  (recs||[]).forEach(function(r){if(r&&r.id&&r.handle)S.roots[r.id]={id:r.id,handle:r.handle,name:r.name||r.handle.name,added:r.added||0,perm:'prompt'}});
+  /* v10에서 연결해 둔 폴더가 있으면 그대로 가져오기 */
+  if(!S.migrated){
+    S.migrated=true;
+    var old=await dbOldRoot();
+    if(old&&old.kind==='directory'&&!Object.keys(S.roots).length){
+      var id='r_v10';S.roots[id]={id:id,handle:old,name:old.name,added:Date.now(),perm:'prompt'};
+      try{await dbPutRoot(S.roots[id])}catch(e){}
+      var names=[];try{var a=JSON.parse(localStorage.getItem(OLD_PATH_KEY)||'[]');if(Array.isArray(a))names=a.filter(function(x){return typeof x==='string'&&x})}catch(e){}
+      S.cur={rootId:id,path:names};pushRecent(S.cur);
+    }
+    saveState();
+  }
+  if(S.cur&&!S.roots[S.cur.rootId])S.cur=null;
+  if(!S.cur){for(var j=0;j<S.recent.length;j++){if(S.roots[S.recent[j].rootId]){S.cur={rootId:S.recent[j].rootId,path:S.recent[j].path.slice()};break}}}
+  for(var k in S.roots)S.roots[k].perm=await queryPerm(S.roots[k].handle);
+  if(curRoot()&&curRoot().perm==='granted')await resolvePath();
+  await gcRoots();
+  S.ready=true;renderAll();
+  var R=curRoot();
+  if(!R)status('folderStatus','저장할 폴더를 선택하세요. 한 번 선택하면 다음부터는 자동으로 기억합니다.','');
+  else if(R.perm==='granted')status('folderStatus','이전 설정으로 자동 연결됨 — 저장 위치: '+pathText(),'success');
+  else status('folderStatus','이전 저장 위치: '+pathText()+' — 맨 위 ‘🔓 권한 허용’을 한 번 누르세요. (‘카메라 열기’를 눌러도 권한을 요청합니다)','warning');
+  if(R&&R.perm!=='granted'&&$('result').textContent==='촬영 대기 중')status('result','폴더 권한 확인이 필요합니다 — 맨 위 ‘🔓 권한 허용’ 또는 ‘카메라 열기’를 한 번 누르세요.','warning');
+  if(!R&&$('result').textContent==='촬영 대기 중')status('result','처음 사용: ‘카메라 열기’ 또는 맨 위 ‘폴더 선택’을 눌러 저장할 폴더를 먼저 고르세요.','warning');
+  requestPersist();registerSW();
+}
+init().catch(function(e){S.ready=true;renderAll();status('folderStatus','시작 중 오류: '+errText(e),'error')});
+})();
+</script>
+</body>
+</html>
